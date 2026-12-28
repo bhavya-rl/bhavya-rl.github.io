@@ -236,3 +236,14 @@ dialog .score,dialog .score b,dialog h3,dialog #close,dialog #topic{color:#23453
  dialog .bar{gap:6px}
  #content{overflow-wrap:anywhere}
 }
+
+/* Technical project notes */
+dialog:has(.technical){width:min(94vw,760px);padding-top:0;overscroll-behavior:contain}
+dialog:has(.technical) .bar{position:sticky;top:0;z-index:2;padding:12px 0;border-bottom:1px solid var(--line)}
+dialog .technical h2{font-size:clamp(32px,4vw,48px);line-height:1.1}
+.technical section{display:block;margin:0;padding:18px 0 8px;border-top:1px solid var(--line)}
+.technical h3{font:normal 24px/1.22 Georgia;margin:0}
+.technical p{margin:12px 0 16px;overflow-wrap:anywhere}
+.technical code,.technical aside{display:block;background:#eef2e7;color:#234831;padding:14px 16px;border-radius:8px}
+.technical code{margin-bottom:14px;font:14px/1.65 Menlo,monospace;white-space:normal}
+.technical aside{line-height:1.55}

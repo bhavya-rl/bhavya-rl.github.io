@@ -38,28 +38,18 @@ function select(i){
 const notes = [
  ['Wuji Hand','wuji','wuji.jpg','Rotated a cylinder without vision for 60 seconds in all 64 held-out simulation trials.','FlashSAC · MuJoCo · System identification',
  'In-hand rotation without a camera',
- 'When one finger lets go, the others have to support the cylinder. I first searched for stable starting grasps. The interactive hand shows an earlier study with nine cylinder heights.',
- 'For rotation, I fixed the cylinder at 57.4 g and saved both the measured and commanded finger angles at reset. The difference keeps pressure on the cylinder. Every 20 ms, the policy uses joint angles, targets and its last action to choose the next movement.',
  'Open the rotation clip and follow the white stripe. The count measures turns around the cylinder’s own axis.'],
  ['FlashDex','flashdex','kettle.mp4.jpg','Passed 63 of 90 simulated trials with delayed tracking, up from 11 for the early baseline.','DAgger · Isaac Sim · Imitation learning',
  'Two-hand manipulation with delayed tracking',
- 'When a pose estimate arrives late, the object can already have moved. I removed 462 contact inputs and trained a student controller to imitate an expert using delayed pose estimates.',
- 'With DAgger, the student tries the motion and the expert provides corrections for the states the student reaches. I compared a single pose with eight frames of history while keeping network size fixed.',
  'Pause a motion and switch between trained, parent and reference to compare hand positions at the same instant.'],
  ['Unitree Dex5','dex5','dex.jpg','Transferred a rotation policy from Isaac Gym to MuJoCo with four mechanically coupled joints.','PPO · Isaac Gym · MuJoCo',
  'Adapting a rotation policy to the Dex5',
- 'Four fingertip joints on the Dex5 move with other joints. A controller that treats them as independent can ask for a grasp the hand cannot make.',
- 'I adapted HORA to the Dex5 actuator layout, mapped the joint observations and rebuilt the starting grasps. I then replayed the Isaac Gym policy in MuJoCo to inspect the resulting contacts.',
  'Slow the replay and watch where a fingertip slides as the next finger takes over.'],
  ['Adaptive rover','rover','hardware.mp4.jpg','Designed the PCB and deployed a 50 Hz controller that cut mean speed error by 91.4% in physical drag tests.','KiCad · STM32 · Embedded control',
  'Motor control under changing loads',
- 'A sudden load slows the wheels even when the speed command stays constant. My controller uses the last 0.6 seconds of sensor data to decide how much motor power to apply.',
- 'I designed the two-layer board, verified its motor signals with an oscilloscope and deployed the learned controller on an STM32. Every 20 ms the firmware computes a new command.',
  'Inspect the motor drivers on the PCB, then open the simulation to compare speed recovery across controllers.'],
  ['F1TENTH SLAM','slam','route.svg','Built a ROS 2 mapping system that tracks 100 possible car poses using LiDAR and odometry.','ROS 2 · LiDAR · Particle filtering',
  'Mapping a track with LiDAR',
- 'Wheel motion gives a useful short-term estimate of position, but small errors accumulate. My filter tracks 100 possible car poses and uses each laser scan to score them against the map.',
- 'Each beam provides two clues. The space it travels through is likely clear, and its endpoint may be a wall. As the car moves, repeated observations update the probability that each cell is occupied.',
  'Switch between LiDAR and the occupancy grid. The route comes from the project recording, with simulated beams and walls for this demonstration.']
 ]
 notes.forEach(([name,slug,image,description,skills],i)=>{
@@ -71,36 +61,11 @@ notes.forEach(([name,slug,image,description,skills],i)=>{
  if(slug==='slam') $('#projects').querySelector('[href="#rover"]').before(link)
  else $('#projects').append(link)
 })
-const projectDetails = [
- [
-  ['Starting under load', 'I used a cylinder with a 32 mm radius and a height of 56 mm. When a fingertip presses against it, the motor target can sit a few degrees beyond the actual joint angle. Resetting both values to the measured angle would release that pressure just as the trial starts.'],
-  ['Testing the controller', 'I replayed the same 64 starting grasps with two versions of the software that converts policy outputs into motor targets. Median rotation over one minute was 19.54 turns in the training environment and 19.53 with the laptop controller. Both runs were simulated.'],
-  ['What still needs testing', 'Grip depends on the glove surface. In a separate simulation sweep, the hand held the cylinder for a minute in 35 of 64 trials at a friction coefficient of 0.5 and 62 of 64 at 0.6. Measuring the real glove against the cylinder is the next step.']
- ],
- [
-  ['Working with a 30 Hz tracker', 'I timestamped each object pose, discarded measurements that arrived out of order and estimated velocity from the time between observations. I also gave the controller the age of each measurement so it could account for the delay.'],
-  ['What the student can observe', 'The two Sharpa hands share a 56-action policy. The student still receives joint state, object geometry, pose estimates and a reference motion. I removed the simulated contact forces and contact locations that would be difficult to measure on hardware.'],
-  ['Testing delayed measurements', 'I ran ten trials each on nine familiar motions, varying the tracking delay from 0 to 100 ms. The early baseline completed 11 of 90 trials. The updated student completed 63. This tests tolerance to delay on known tasks. Generalization to new motions remains open.']
- ],
- [
-  ['Mapping the actuators', 'The Dex5 has 12 actuators and four coupled joints. I mapped the policy outputs to the motors and kept the dependent fingertip angles consistent with the joints that drive them. That changes where the fingers first touch the cylinder.'],
-  ['Checking the transfer', 'I trained with PPO in Isaac Gym, then ran the policy in MuJoCo. Replaying the same controller in a second simulator let me inspect how the grasp changed as fingers made and broke contact.'],
-  ['Hardware debugging', 'On the physical hand, I commanded one joint at a time and compared the requested angle with the measured angle. I repeated the check with several joints moving together to trace grasp errors. The rotation video shows the MuJoCo test.']
- ],
- [
-  ['From circuit board to wheels', 'I led electronics, firmware and robot learning on a three-person team. My board connects an STM32G431 to two motor drivers, wheel encoders and a hardware safety latch. I traced a fault in the drive-enable circuit and checked the 20 kHz motor signals with an oscilloscope.'],
-  ['Running on the microcontroller', 'I trained a 3,978-parameter FlashSAC policy in MuJoCo. The policy updates motor duty 50 times per second. The motor drivers switch much faster, applying that duty cycle between updates.'],
-  ['Paired drag tests', 'We commanded 0.10 m/s and applied about 1 N of backward force. Across five paired tests on the physical rover, mean speed error fell from 0.0524 to 0.0045 m/s. The three-controller comparison in the viewer is a separate simulation.']
- ],
- [
-  ['Keeping track of uncertainty', 'I wrote ROS 2 nodes for the simulator and physical car. Each candidate pose gets a weight based on how closely its scan matches the map. When the effective count drops below 50, the filter resamples, keeping more candidates around likely positions.'],
-  ['Updating the map', 'I used Bresenham’s line algorithm to visit the grid cells along each beam. I subtract 0.2 from the log odds of occupancy for cells the beam crosses and add 0.8 at a hit. Repeated scans build confidence in the wall locations.'],
-  ['Choosing a path', 'My Follow-the-Gap controller compares overlapping sections of the forward scan and steers toward the clearest opening. It also adjusts speed for obstacle avoidance. The replay uses recorded positions and headings with illustrative laser scans.']
- ]
-]
 $('#story').onclick=()=>{
- const [name,,,,,title,problem,method,guide]=notes[active]
- openPanel(name,'<h2>'+title+'</h2><p>'+problem+'</p><h3>My approach</h3><p>'+method+'</p>'+projectDetails[active].map(([heading,body])=>'<h3>'+heading+'</h3><p>'+body+'</p>').join('')+'<h3>In the demo</h3><p>'+guide+'</p>')
+ const [name,slug,,,,title,guide]=notes[active]
+ const sections=engineeringNotes[slug].map(([heading,...paragraphs])=>
+   '<section><h3>'+heading+'</h3>'+paragraphs.map(text=>'<p>'+text+'</p>').join('')+'</section>').join('')
+ openPanel(name+' · Technical notes','<article class="technical"><h2>'+title+'</h2>'+sections+'<aside>'+guide+'</aside></article>')
 }
 const speeds=[1,.5,.25,1.5];let speed=0
 $('#play').onclick=()=>v.paused?v.play():v.pause()
@@ -167,8 +132,8 @@ $('#results').onclick=()=>{
  }
  if(active===2)openPanel('HORA · Dex5','<h2>Matching finger mechanics</h2><p>I adapted the robot description, observation mapping and grasp initialization to the Unitree Dex5. I trained PPO policies in Isaac Gym and modeled the four coupled distal joints in MuJoCo.</p><p>A higher training reward sometimes produced worse rotation in the second simulator. I used replay to inspect slip and contact behavior before comparing commanded and measured angles on the physical hand.</p><p>The footage shows simulation. My hardware tests focused on grasp discrepancies and joint tracking.</p>')
  if(active===3){
- openPanel('Rover · Physical tests','<h2>Holding speed under drag</h2><p>We commanded 0.10 m/s and applied about 1 N of backward drag. Compare speed error across five physical trial pairs. Lower is better.</p><div id="drag">'+block+'</div><p>Mean speed error fell 91.4%. In all five adaptive trials the rover recovered within 1.5 seconds.</p><details><summary>From concept to hardware</summary><p>I proposed a rover that could adapt to changing loads. I selected the components, designed the full two-layer PCB in KiCad and wrote the STM32G431 firmware. During bring-up, I traced faults in the motor safety circuit and verified 20 kHz PWM with an oscilloscope.</p><p>I trained the controller in simulation with FlashSAC and deployed a 3,978-parameter policy. Every 20 ms, it uses the last 0.6 seconds of sensor data to adjust motor power.</p><p>My teammates handled most of the board assembly, coordinated chassis fabrication and helped debug the integrated rover.</p></details><p>The simulation compares three controllers in Isaac Gym using host inference. The hardware clip shows bench testing. The board viewer uses my KiCad files with equivalent package models for both motor drivers.</p>')
- plot('#drag',['Mean','1','2','3','4','5'],['Fixed latent','Adaptive'],[[.05236,.00448],[.05506,.00461],[.04892,.00454],[.05569,.00445],[.05109,.00414],[.05107,.00468]],.06)
+ openPanel('Rover · Physical tests','<h2>Holding speed under drag</h2><p>We commanded 0.10 m/s and applied about 1 N of backward drag. Compare speed error across five physical trial pairs. Lower is better.</p><div id="drag">'+block+'</div><p>Mean speed RMSE fell 91.4%. In all five adaptive trials the rover recovered within 1.5 seconds.</p><details><summary>From concept to hardware</summary><p>I proposed a rover that could adapt to changing loads. I selected the components, designed the full two-layer PCB in KiCad and wrote the STM32G431 firmware. During bring-up, I traced faults in the motor safety circuit and verified 20 kHz PWM with an oscilloscope.</p><p>I trained the controller in simulation with FlashSAC and deployed a 3,978-parameter policy. Every 20 ms, it uses the last 0.6 seconds of sensor data to adjust motor power.</p><p>My teammates handled most of the board assembly, coordinated chassis fabrication and helped debug the integrated rover.</p></details><p>The simulation compares three controllers in Isaac Gym using host inference. The hardware clip shows bench testing. The board viewer uses my KiCad files with equivalent package models for both motor drivers.</p>')
+ plot('#drag',['Mean','1','2','3','4','5'],['Fixed latent','Adaptive'],[[.05235,.00451],[.05513,.00464],[.04873,.00455],[.05461,.00450],[.05141,.00422],[.05189,.00466]],.06)
  }
 }
 home()
