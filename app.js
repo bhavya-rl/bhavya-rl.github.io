@@ -61,11 +61,21 @@ notes.forEach(([name,slug,image,description,skills],i)=>{
  if(slug==='slam') $('#projects').querySelector('[href="#rover"]').before(link)
  else $('#projects').append(link)
 })
+function renderExperiment([heading,...blocks]){
+ const body=blocks.map(block=>{
+  if(typeof block==='string')return '<p>'+block+'</p>'
+  const [labels,...rows]=block
+  const columns=labels.map(label=>'<th scope="col">'+label+'</th>').join('')
+  const values=rows.map(([name,...cells])=>'<tr><th scope="row">'+name+'</th>'+cells.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')
+  return '<table aria-label="'+heading+'"><thead><tr>'+columns+'</tr></thead><tbody>'+values+'</tbody></table>'
+ }).join('')
+ return '<details><summary>'+heading+'</summary>'+body+'</details>'
+}
 $('#story').onclick=()=>{
  const [name,slug,,,,title,guide]=notes[active]
  const sections=engineeringNotes[slug].map(([heading,...paragraphs])=>
    '<section><h3>'+heading+'</h3>'+paragraphs.map(text=>'<p>'+text+'</p>').join('')+'</section>').join('')
- openPanel(name+' · Technical notes','<article class="technical"><h2>'+title+'</h2>'+sections+'<aside>'+guide+'</aside></article>')
+ openPanel(name+' · Technical notes','<article class="technical"><h2>'+title+'</h2>'+sections+'<h3 class="experiments">Implementation and experiments</h3>'+experimentNotes[slug].map(renderExperiment).join('')+'<aside>'+guide+'</aside></article>')
 }
 const speeds=[1,.5,.25,1.5];let speed=0
 $('#play').onclick=()=>v.paused?v.play():v.pause()

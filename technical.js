@@ -71,3 +71,69 @@ const engineeringNotes = {
    'The browser replay uses recorded positions and headings. It synthesizes walls and beams to illustrate the map update. Grid spacing describes map resolution and does not establish localization accuracy.']
  ]
 }
+
+// Optional implementation and experiment notes for the public project panels.
+const experimentNotes = {
+ wuji: [
+  ['Why the first policies dropped the cylinder',
+   'I tested three early PPO checkpoints on the same 64 starting grasps. All three survived the first second. None completed a turn or held the cylinder for the full ten seconds. With zero action increments, all 64 grasps lasted ten seconds.',
+   'That control experiment changed what I investigated. The initial targets could sustain a static grip. The failure appeared once the policy began changing those targets. I compared the angle accumulated at release with the time to first drop.',
+   [['Early PPO run','Median hold','Median angle'],['A','6.58 s','119°'],['B','3.88 s','114°'],['C','3.70 s','109°']],
+   'These angles integrate rotation about the fixed vertical axis. The later FlashSAC evaluation measures cylinder-axis rotation over a longer horizon. The two studies used different protocols, so their scores cannot isolate the effect of the learning algorithm.'],
+  ['Separating tilt, spin and grip',
+   'In the first PPO run, the rolling training average rose from 0.218 turns at iteration 100 to 0.371 at iteration 300. Average tilt also rose from 14.6° to 39.6°. Watching the angle alone hid a change in how the object moved.',
+   'For an upright cylinder, the world vertical and cylinder axis coincide. Once it leans, they diverge. I track axial spin and interpret it alongside retention time. A useful additional check is the angle between the cylinder axis and gravity’s opposite direction.',
+   'A long hold can also hide palm support. Counting fingertips in contact only tells me which surfaces touch. To quantify support, I separate the palm contacts from the finger contacts, project the forces on the cylinder onto the vertical and compare their sum with its weight, about 0.563 N. Acceleration can change that ratio during a regrasp.'],
+  ['What the simulator-to-simulator test isolates',
+   'The policy produces joint targets. The deployment software processes them before the motor loop applies feedback. Replacing that software layer while holding the simulated hand and starting grasps fixed tests whether command processing changes the behavior.',
+   'A difference of 0.01 median turns is encouraging at the task level. Two similar medians can still hide different failures on individual grasps. I would inspect paired target trajectories, saturation events and per-grasp retention before attributing a physical drop to the policy. The replay does not measure USB timing or actual glove slip.']
+ ],
+ flashdex: [
+  ['Training with missing and noisy poses',
+   'I continued the latest-frame student for 10 million transitions with a fresh Adam optimizer. I updated both the actor and its context MLP. The frozen teacher still generated full-state labels. The initial object pose was known, and the robot state and motion reference remained current.',
+   'I sampled sensing severity per episode. A quarter used clean measurements, a quarter used half-strength perturbations and half used full strength. At full strength I added Gaussian position noise of 5 mm per axis and rotation noise of 2° per component, then independently dropped 10% of captures. Transport delay varied from 0 to 100 ms.',
+   'Differencing noisy positions amplifies measurement noise. I smoothed the velocity estimate with a 50 ms time constant. The trade-off is most apparent at a reversal, when the filtered velocity can briefly point in the old direction.'],
+  ['Paired robustness results',
+   'I used six conditions for checkpoint selection and a separate evaluation seed for eight final conditions. These four comparisons each cover 90 rollouts per policy on the same nine motions. The parent is the latest-frame student before the extra training.',
+   [['Variable delay','Parent','Updated'],['Delay only','59/90','56/90'],['Pose noise','60/90','61/90'],['10% dropout','53/90','60/90'],['30% dropout','57/90','57/90']],
+   'The seven extra successes at 10% dropout disappeared at 30%. That distinction matters for deployment. A tracker that briefly loses an object during occlusion can miss several consecutive frames, whereas the training process sampled independent losses.'],
+  ['Generalization beyond the training motions',
+   'In a separate encoder study I evaluated nine held-out motions. The nine-motion parent passed 97 of 1,440 held-out trials. Broader proportional sampling raised that count to 374. On familiar motions the corresponding scores were 1,160 and 1,143.',
+   'The held-out tasks also changed object geometry. This split measures transfer to different motion–object pairs. A cleaner test of motion generalization would keep the object fixed and change the manipulation sequence.']
+ ],
+ dex5: [
+  ['Observation history and incremental commands',
+   'In the MuJoCo implementation I flatten the last three observation frames. Each frame pairs normalized actuated-joint positions with target positions. With 12 actuators this contributes 72 values. At reset I refill the history using the starting configuration so observations from the previous grasp cannot leak into the new episode.',
+   '<code>q*ₖ₊₁ = clip(q*ₖ + m aₖ / 24, q_min, q_max)</code>The action multiplier m scales the policy output a before integration. A unit action at m = 1 changes the target by about 2.39° per control tick before clipping. The clipped value becomes the next accumulator state, so commands cannot accumulate beyond the joint limits.'],
+  ['Rotation reward and effort penalties',
+   'I store object orientation before applying a command and compute the relative quaternion at the end of the control interval. Dividing its rotation vector by the elapsed control time gives the average angular velocity. I project that vector onto the target axis and clip the signed result.',
+   'The reward also includes the L1 norm of object linear velocity, a hand-pose deviation term, squared joint torques and a term labeled work in the implementation.',
+   '<code>Torque term = Σ τᵢ²<br>Power term = (Σ τᵢ q̇ᵢ)²</code>The second expression squares net mechanical power. Opposite signs can cancel across joints before squaring. It is a control regularizer rather than a measurement of battery energy.'],
+  ['Why control timing changes the replay',
+   'One policy decision spans several physics steps. The interval used for the angular velocity estimate is the physics step duration multiplied by the number of substeps per action. Dividing by a single physics step would inflate the estimated spin by that factor.',
+   'The target update also depends on frequency. Holding an action constant for twice as many policy ticks per second doubles the commanded target speed until a limit is reached. That is why I check both action scaling and the control interval when interpreting a replay.']
+ ],
+ rover: [
+  ['Three controllers under the same simulated load',
+   'I reanalyzed five 12-second traces per controller. Each contains 600 samples. The commanded speed reaches 0.10 m/s and the simulated drag reaches 1 N at 4.22 s. I computed RMSE over the full-load samples for each trace, then averaged over the five runs.',
+   [['Controller','Speed RMSE','Final 1 s mean'],['PI','0.06222 m/s','0.07823 m/s'],['Fixed latent','0.00808 m/s','0.09374 m/s'],['Adaptive','0.00669 m/s','0.09793 m/s']],
+   'The final-second column averages the last 50 velocity samples in each trace. It describes residual speed bias. Full-load RMSE also captures the transient after the disturbance. These simulation traces are separate from the five physical trial pairs.'],
+  ['Reading the physical drag data',
+   'Each pair compares the two learned controller modes under a matched pull. Mean RMSE fell by 0.04784 m/s. Across the five runs, the sample standard deviation of RMSE was 0.00260 m/s with the latent fixed and 0.00018 m/s with adaptation enabled.',
+   'The 91.4% result describes tracking error at this command and load. It does not measure motor efficiency or establish the same gain on a different surface. The PI controller appears in the simulation comparison only.'],
+  ['Tracing a drive fault across the board',
+   'A valid duty command can coexist with a disabled motor driver. During bring-up I separated three signals in the drive path. I checked PWM at the controller output, traced the enable circuit through the safety latch and verified the direction of the encoder counts at the wheel.',
+   'The timing scales help distinguish faults. A 20 kHz carrier has a 50 μs period. A 50 Hz policy changes its command every 20 ms. An oscilloscope can verify carrier timing and duty, while the slower speed trace shows whether the wheel responds to that command.']
+ ],
+ slam: [
+  ['Map dimensions and scan cost',
+   'The default map spans 20 m on each side at 0.10 m per cell, giving 200 × 200 cells. I use every second LiDAR beam for particle scoring. With B input beams and 100 particles, that leaves roughly 50B endpoint projections per scan before bounds checks.',
+   'The distance transform moves obstacle-distance computation out of the particle loop. Once that field is available, the scoring cost grows linearly with the number of particles and sampled beams. Endpoints outside the grid are excluded. A particle with no usable endpoints receives a weight of 10⁻⁹.'],
+  ['Numerical behavior of the likelihood field',
+   'At σ = 0.10 m, a beam ending 10 cm from the nearest obstacle contributes −0.5 to log weight. A 30 cm miss contributes −4.5. Beyond about 45 cm the −10 floor limits the influence of a single bad endpoint.',
+   'The current implementation exponentiates the summed log scores. Many large misses can still underflow together, triggering the uniform-weight fallback. A numerical improvement would subtract the maximum log weight before exponentiation, preserving relative scores without changing the normalized distribution.'],
+  ['When the map accepts a scan',
+   'I compare the estimated pose with the last pose used for integration. A change of at least 1 cm along either map axis triggers a map update. The ROS 2 node publishes a mapping-active signal and snapshots the pose so every ray in that scan uses one transform.',
+   'The translation gate suppresses repeated updates at rest, but a pure turn can expose new walls without crossing it. An additional heading threshold would cover that case. Log odds are clamped to [−10, 10] so a long sequence of repeated observations cannot drive a cell’s evidence unbounded.']
+ ]
+}

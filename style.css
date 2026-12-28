@@ -247,3 +247,11 @@ dialog .technical h2{font-size:clamp(32px,4vw,48px);line-height:1.1}
 .technical code,.technical aside{display:block;background:#eef2e7;color:#234831;padding:14px 16px;border-radius:8px}
 .technical code{margin-bottom:14px;font:14px/1.65 Menlo,monospace;white-space:normal}
 .technical aside{line-height:1.55}
+.technical .experiments{margin:16px 0}
+.technical summary{font-weight:600;scroll-margin-top:85px}
+.technical details[open] summary{color:#995517}
+.technical table{width:100%;border-collapse:collapse;margin:16px 0;font-size:clamp(13px,2vw,15px);font-variant-numeric:tabular-nums}
+.technical th,.technical td{text-align:right;padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.technical th:first-child{text-align:left}
+.technical thead{background:#eef2e7}
+.technical aside{margin-top:14px}
