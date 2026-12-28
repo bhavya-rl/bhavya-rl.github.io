@@ -1,11 +1,11 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bhavya Agrawal | Robotics</title>
-<meta name="description" content="Interactive robotics portfolio of Bhavya Agrawal, UIUC. Explore dexterous manipulation, robot learning and embedded control.">
+<meta name="description" content="Bhavya Agrawal’s robotics projects at UIUC, including dexterous manipulation, embedded motor control and autonomous navigation.">
 <link rel="stylesheet" href="style.css?v=17">
 <body>
-<header><button id="home" aria-label="Bhavya Agrawal · Portfolio home"><i></i>Bhavya Agrawal</button><nav><a href="#work">Projects</a><button id="bio">About</button><a target="_blank" rel="noopener" href="Bhavya_Agrawal_Robotics.pdf">Résumé</a><button id="contact">Contact</button></nav></header>
+<header><button id="home" aria-label="Bhavya Agrawal · Portfolio home"><i></i>Bhavya Agrawal</button><nav><a href="#work">Projects</a><button id="bio">About</button><a target="_blank" rel="noopener" href="Bhavya_Agrawal_Robotics.pdf?v=391">Résumé</a><button id="contact">Contact</button></nav></header>
 <main>
-<section id="welcome"><small>Gupta Lab &nbsp; / &nbsp; UIUC</small><h1>How robots<br> <em>learn to grasp.</em></h1><p>I research dexterous manipulation at UIUC. I train robotic hands in simulation and build embedded controllers, including a rover controller that runs on an STM32. I’m looking for a Summer 2027 robotics internship.</p><div class="social"><a href="mailto:bhavyaa2@illinois.edu">Email</a><a href="https://www.linkedin.com/in/bhavyabagrawal/">LinkedIn</a></div></section>
-<section id="intro"><button id="back">← All projects</button><small>UIUC &nbsp; / &nbsp; Gupta Lab</small><h1></h1><p id="desc"></p><div id="stats"></div><button id="rotation">Watch cylinder rotation ↗</button><button id="story">About this project</button><button id="results">Explore results</button></section>
+<section id="welcome"><small>Gupta Lab &nbsp; / &nbsp; UIUC</small><h1>Bhavya<br> <em>Agrawal</em></h1><p>At UIUC’s Gupta Lab, I train robotic hands to rotate objects and work together. I also design motor controllers, including the circuit board and firmware for a small rover. I’m looking for a Summer 2027 robotics internship.</p><div class="social"><a href="mailto:bhavyaa2@illinois.edu">Email</a><a href="https://www.linkedin.com/in/bhavyabagrawal/">LinkedIn</a></div></section>
+<section id="intro"><button id="back">All projects</button><small>UIUC &nbsp; / &nbsp; Gupta Lab</small><h1></h1><p id="desc"></p><div id="stats"></div><button id="rotation">Watch cylinder rotation</button><button id="story">About this project</button><button id="results">Explore results</button></section>
 <section id="stage" aria-label="Project demonstration">
 <div id="slam" hidden>
 <div id="layers"><button aria-pressed="true">LiDAR</button><button aria-pressed="false">Occupancy grid</button></div>
@@ -16,10 +16,10 @@
 <div id="pcb" hidden><button id="expand" aria-expanded="false">Enlarge</button><canvas aria-label="Rev E board. Drag to rotate, scroll or pinch to zoom." tabindex="0"></canvas>
 <div class="parts"><button>Board</button><button>MCU</button><button>Motor</button><button>IMU</button><button>Safety</button></div><p aria-live="polite">Loading the KiCad model…</p></div>
 <div id="wuji"><div class="caption">Wuji Hand 2.1 &nbsp; · &nbsp; Drag to rotate</div><div id="scene"><img src="wuji.jpg" alt="Wuji Hand 2.1 simulated grasp"><canvas tabindex="0" aria-label="Wuji grasp in 3D. Drag or use arrow keys to rotate."></canvas><div id="orbit"><button id="spin">Orbit</button><button id="zoom">Zoom in</button><button id="reset">Reset</button></div><span id="hint">Drag to rotate</span></div>
-<div id="grasp"><label for="size">Cylinder height <strong id="height">51.2 mm</strong></label><input type="range" min="0" max="8" value="0" id="size"><span id="mass">51.0 g</span><button id="next">Next grasp</button></div><button id="explore">Explore the grasps ↗</button></div>
+<div id="grasp"><label for="size">Cylinder height <strong id="height">51.2 mm</strong></label><input type="range" min="0" max="8" value="0" id="size"><span id="mass">51.0 g</span><button id="next">Next grasp</button></div><button id="explore">Explore the grasps</button></div>
 <div id="movie" hidden><div id="film"><video muted playsinline loop preload="metadata"></video></div><div id="playback"><button id="play">Play</button><input id="seek" type="range" aria-label="Video timeline" min="0" max="1000" value="0"><button id="rate">1×</button></div><div id="telemetry" hidden><div id="signal"></div><svg viewBox="0 0 600 90" preserveAspectRatio="none" aria-label="Commanded and measured speed across 12 seconds"></svg></div><div id="tasks"></div><div id="policies"></div></div>
 </section></main>
 <footer id="work"><div id="label"><small>Selected projects</small><span></span></div><div id="projects"></div></footer>
 <dialog aria-labelledby="topic"><div class="bar"><small id="topic"></small><button id="close">Close</button></div><div id="content"></div></dialog>
-<script src="traces.js"></script><script src="slam.js"></script><script src="app.js?v=16"></script><script type="module" src="hand.js?v=4"></script>
+<script src="traces.js"></script><script src="slam.js"></script><script src="app.js?v=18"></script><script type="module" src="hand.js?v=4"></script>
 </body></html>
